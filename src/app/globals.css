@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.stamp-card {
+  position: relative;
+  --notch: 6px;
+  -webkit-mask-image:
+    radial-gradient(circle at 0 0, transparent var(--notch), white var(--notch)),
+    radial-gradient(circle at 100% 0, transparent var(--notch), white var(--notch)),
+    radial-gradient(circle at 0 100%, transparent var(--notch), white var(--notch)),
+    radial-gradient(circle at 100% 100%, transparent var(--notch), white var(--notch)),
+    repeating-linear-gradient(90deg, transparent 0, transparent 6px, white 6px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 6px, white 6px, white 12px) top / 100% var(--notch),
+    repeating-linear-gradient(90deg, transparent 0, transparent 6px, white 6px, white 12px) bottom / 100% var(--notch),
+    repeating-linear-gradient(0deg, transparent 0, transparent 6px, white 6px, white 12px) left / var(--notch) 100%,
+    repeating-linear-gradient(0deg, transparent 0, transparent 6px, white 6px, white 12px) right / var(--notch) 100%,
+    linear-gradient(white, white) center / calc(100% - var(--notch) * 2) calc(100% - var(--notch) * 2);
+  -webkit-mask-repeat: no-repeat;
+  mask-image: 
+    radial-gradient(circle at 0 0, transparent var(--notch), white var(--notch)),
+    radial-gradient(circle at 100% 0, transparent var(--notch), white var(--notch)),
+    radial-gradient(circle at 100% 100%, transparent var(--notch), white var(--notch)),
+    radial-gradient(circle at 0 100%, transparent var(--notch), white var(--notch)),
+    repeating-linear-gradient(90deg, transparent 0, transparent 6px, white 6px, white 12px) top / 100% var(--notch),
+    repeating-linear-gradient(90deg, transparent 0, transparent 6px, white 6px, white 12px) bottom / 100% var(--notch),
+    repeating-linear-gradient(0deg, transparent 0, transparent 6px, white 6px, white 12px) left / var(--notch) 100%,
+    repeating-linear-gradient(0deg, transparent 0, transparent 6px, white 6px, white 12px) right / var(--notch) 100%,
+    linear-gradient(white, white) center / calc(100% - var(--notch) * 2) calc(100% - var(--notch) * 2);
+  mask-repeat: no-repeat;
+}
+
+/* ── Label teks serif ala desain asli ── */
+.stamp-label {
+  font-family: 'Inter', 'Times New Roman', serif;
+  letter-spacing: 0.15em;
+  font-size: clamp(0.7rem, 1.5vw, 1rem);
+}
+ 
+/* ── Animasi masuk saat halaman load ── */
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+ 
+.stamp-card {
+  animation: stampIn 0.4s ease-out both;
+}
+ 
