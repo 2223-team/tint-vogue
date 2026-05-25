@@ -148,7 +148,7 @@ export default function ResultPage() {
 
     const query = `${parsed.undertone} tone outfit fashion clothing`;
     setIsLoadingPhotos(true);
-    fetch(`http://localhost:8000/search?query=${encodeURIComponent(query)}`)
+    fetch(`https://tint-vogue-production.up.railway.app/search?query=${encodeURIComponent(query)}`)
       .then((res) => res.json())
       .then((data) => {
         const photos: UnsplashPhoto[] = data.results?.slice(0, 10) ?? [];
