@@ -9,4 +9,5 @@ class PaletteResponse(BaseModel):
     hex: str
     confidence: float
     top3: List[Dict[str, Any]]
-    palette: Dict[str, List[str]]
+    palette: Dict[str, List[str], Any]
+    

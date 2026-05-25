@@ -6,6 +6,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Any, Optional
 
+import math
 import cv2
 import mediapipe as mp
 import numpy as np
@@ -98,14 +99,30 @@ def _compute_lab_stats(patch: Image.Image):
     }
 
 
+# def _detect_undertone(lab_stats):
+    # a = lab_stats["a_mean"]
+    # b = lab_stats["b_mean"]
+
+    # # threshold bisa lu tuning
+    # if b > 8:
+    #     return "warm"
+    # elif b < -8:
+    #     return "cool"
+    # else:
+    #     return "neutral"
+
 def _detect_undertone(lab_stats):
-    a = lab_stats["a_mean"]
+    L = lab_stats["l_mean"]
     b = lab_stats["b_mean"]
 
-    # threshold bisa lu tuning
-    if b > 8:
+    if b == 0:
+        return "neutral"
+
+    ita = math.degrees(math.atan((L - 50) / b))
+
+    if ita > 28:
         return "warm"
-    elif b < -8:
+    elif ita < 10:
         return "cool"
     else:
         return "neutral"

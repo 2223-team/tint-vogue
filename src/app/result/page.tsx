@@ -26,9 +26,13 @@ interface AnalyzeResult {
   all_probs: number[];
   lab_stats: { l_mean: number; a_mean: number; b_mean: number };
   palette: {
+    season: string;
+    season_label: string;
+    season_description: string;
     primary: string[];
     secondary: string[];
     accent: string[];
+    full_palette: string[];
   };
 }
 
@@ -44,6 +48,13 @@ const UNDERTONE_LABEL: Record<string, string> = {
   warm: "Warm Tone",
   cool: "Cool Tone",
   neutral: "Neutral Tone",
+};
+
+const SEASON_CONFIG: Record<string, { emoji: string; color: string }> = {
+  spring: { emoji: "🌸", color: "text-orange-300" },
+  summer: { emoji: "☀️", color: "text-blue-300" },
+  autumn: { emoji: "🍂", color: "text-amber-400" },
+  winter: { emoji: "❄️", color: "text-cyan-300" },
 };
 
 function Swatch({ hex, size = "md" }: { hex: string; size?: "sm" | "md" }) {
@@ -149,6 +160,7 @@ export default function ResultPage() {
     const query = `${parsed.undertone} tone outfit fashion clothing`;
     setIsLoadingPhotos(true);
     fetch(`https://tint-vogue-production.up.railway.app/search?query=${encodeURIComponent(query)}`)
+    // fetch(`http://localhost:8000/search?query=query=${encodeURIComponent(query)}`)
       .then((res) => res.json())
       .then((data) => {
         const photos: UnsplashPhoto[] = data.results?.slice(0, 10) ?? [];
@@ -178,14 +190,9 @@ export default function ResultPage() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
 
-        {/*
-          Mobile  : flex-col → clipboard dulu, details card di bawah
-          Desktop : flex-row → details kiri, clipboard kanan
-        */}
         <section className="flex flex-1 flex-col sm:flex-row items-start justify-start sm:justify-center gap-4 px-4 sm:px-6 py-4 overflow-y-auto">
 
-          {/* ── CLIPBOARD — tampil pertama di mobile ── */}
-          {/* order-first di mobile (default), order-last di desktop digantikan sm:order-2 */}
+          {/* ── CLIPBOARD ── */}
           <div className="relative w-full sm:flex-1 sm:max-w-sm self-start order-first sm:order-2">
             <Image
               src="/clipboard.webp"
@@ -196,7 +203,6 @@ export default function ResultPage() {
               priority
             />
 
-            {/* Overlay konten di atas kertas clipboard */}
             <div
               className="absolute flex flex-col gap-2 sm:gap-3"
               style={{ top: "20%", bottom: "4%", left: "8%", right: "8%", overflowY: "hidden", overflowX: "hidden" }}
@@ -214,7 +220,7 @@ export default function ResultPage() {
                   )}
                 </div>
 
-                {/* Undertone info */}
+                {/* Undertone + palette info */}
                 <div className="flex flex-col gap-1.5 sm:gap-2 flex-1 min-w-0">
                   <p className="text-black/50 text-[10px] sm:text-[11px]">Undertone Anda adalah</p>
 
@@ -229,7 +235,7 @@ export default function ResultPage() {
                     </div>
                   </div>
 
-                  {/* Palette swatches */}
+                  {/* Palette swatches + seasonal */}
                   <div>
                     <p className="text-black/50 text-[9px] sm:text-[10px] mb-1">Warna yang Direkomendasikan</p>
                     <div className="flex flex-col gap-0.5 sm:gap-1">
@@ -245,6 +251,16 @@ export default function ResultPage() {
                           <span className="text-black/35 text-[8px] sm:text-[9px]">{label}</span>
                         </div>
                       ))}
+                    </div>
+
+                    {/* Seasonal palette — label only */}
+                    <div className="mt-1.5">
+
+                      <p className="text-black/50 text-[9px] sm:text-[10px]">
+                        {palette.season_label} Palette
+                      </p>
+
+                      <p className="text-black/35 text-[8px] sm:text-[9px]">{palette.season_description}</p>
                     </div>
                   </div>
 
@@ -280,7 +296,7 @@ export default function ResultPage() {
             </div>
           </div>
 
-          {/* ── DETAILS PANEL — di bawah clipboard di mobile, di kiri di desktop ── */}
+          {/* ── DETAILS PANEL ── */}
           <div className="
             w-full sm:w-52 sm:flex-shrink-0
             rounded-3xl border border-white/30 bg-white/10 backdrop-blur-md
@@ -289,9 +305,8 @@ export default function ResultPage() {
           ">
             <h2 className="text-white font-bold tracking-widest text-xs">DETAILS</h2>
 
-            {/* Mobile: tampilkan ringkas dalam 2 kolom */}
+            {/* Mobile */}
             <div className="flex sm:hidden gap-4">
-              {/* Kolom kiri */}
               <div className="flex flex-col gap-1.5 flex-1">
                 <p className="text-white font-semibold text-xs">Skin Tone</p>
                 <div className="flex items-center gap-2">
@@ -305,9 +320,11 @@ export default function ResultPage() {
 
                 <p className="text-white font-semibold text-xs">Undertone</p>
                 <p className="text-white/70 text-[10px]">{UNDERTONE_LABEL[undertone]}</p>
+
+                <p className="text-white font-semibold text-xs mt-1">Season</p>
+                <p className="text-white/70 text-[10px]">{palette.season_label}</p>
               </div>
 
-              {/* Kolom kanan */}
               <div className="flex flex-col gap-1.5 flex-1">
                 <p className="text-white font-semibold text-xs">Palette</p>
                 {[
@@ -324,11 +341,13 @@ export default function ResultPage() {
                 <div className="border-t border-white/15 my-1" />
 
                 <p className="text-white font-semibold text-xs">LAB Stats</p>
-                <p className="text-white/60 text-[10px]">L: <span className="text-white/90">{lab_stats.l_mean.toFixed(1)}</span> · A: <span className="text-white/90">{lab_stats.a_mean.toFixed(1)}</span> · B: <span className="text-white/90">{lab_stats.b_mean.toFixed(1)}</span></p>
+                <p className="text-white/60 text-[10px]">
+                  L: <span className="text-white/90">{lab_stats.l_mean.toFixed(1)}</span> · A: <span className="text-white/90">{lab_stats.a_mean.toFixed(1)}</span> · B: <span className="text-white/90">{lab_stats.b_mean.toFixed(1)}</span>
+                </p>
               </div>
             </div>
 
-            {/* Desktop: tampilkan lengkap vertikal */}
+            {/* Desktop */}
             <div className="hidden sm:flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <p className="text-white font-semibold text-xs">Skin Tone</p>
@@ -346,6 +365,13 @@ export default function ResultPage() {
               <div className="flex flex-col gap-1">
                 <p className="text-white font-semibold text-xs">Undertone</p>
                 <p className="text-white/70 text-[11px]">{UNDERTONE_LABEL[undertone]}</p>
+              </div>
+
+              <div className="border-t border-white/15" />
+
+              <div className="flex flex-col gap-1">
+                <p className="text-white font-semibold text-xs">Season</p>
+                <p className="text-white/70 text-[11px]">{palette.season_label}</p>
               </div>
 
               <div className="border-t border-white/15" />

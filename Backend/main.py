@@ -67,8 +67,9 @@ async def predict(image: UploadFile = File(...)):
 
         top3 = result.get("top3")
         if top3:
-            result["palette"] = generate_palette( result["top3"],result["undertone"])
-
+            # result["palette"] = generate_palette( result["top3"],result["undertone"])
+            result["palette"] = generate_palette(result["top3"], result["undertone"], result["mst"])
+            
         return result
     except HTTPException:
         raise
