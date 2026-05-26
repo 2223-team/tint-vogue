@@ -98,19 +98,6 @@ def _compute_lab_stats(patch: Image.Image):
         "b_mean": float(np.mean(b)),
     }
 
-
-# def _detect_undertone(lab_stats):
-    # a = lab_stats["a_mean"]
-    # b = lab_stats["b_mean"]
-
-    # # threshold bisa lu tuning
-    # if b > 8:
-    #     return "warm"
-    # elif b < -8:
-    #     return "cool"
-    # else:
-    #     return "neutral"
-
 def _detect_undertone(lab_stats):
     L = lab_stats["l_mean"]
     b = lab_stats["b_mean"]
