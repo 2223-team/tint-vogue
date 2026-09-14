@@ -159,7 +159,7 @@ export default function ResultPage() {
 
     const query = `${parsed.undertone} tone outfit fashion clothing`;
     setIsLoadingPhotos(true);
-    fetch(`https://tint-vogue-production.up.railway.app/search?query=${encodeURIComponent(query)}`)
+    fetch(`https://tint-vogue-production-ac12.up.railway.app/search?query=${encodeURIComponent(query)}`)
     // fetch(`http://localhost:8000/search?query=query=${encodeURIComponent(query)}`)
       .then((res) => res.json())
       .then((data) => {
