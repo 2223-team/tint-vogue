@@ -137,7 +137,7 @@ export default function CapturePage() {
       const formData = new FormData();
       formData.append("image", capturedBlob, "capture.jpg");
 
-      const res = await fetch("https://tint-vogue-production.up.railway.app/predict", {
+      const res = await fetch("https://tint-vogue-production-ac12.up.railway.app/predict", {
       // const res = await fetch("http://localhost:8000/predict", {
         method: "POST",
         body: formData,
