@@ -1,5 +1,7 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+import os
+
 import requests
 
 from color_engine import generate_palette
@@ -41,8 +43,14 @@ def health():
 
 @app.get("/search")
 def search_photos(query: str):
-    url = f"https://api.unsplash.com/search/photos?query={query}&client_id=ZfbD2qfphEU1HSRdH-iZRFM_Rdi65TQM_z1S_V8CCrw"
-    response = requests.get(url)
+    key = os.getenv("UNSPLASH_ACCESS_KEY")
+    if not key:
+        raise HTTPException(status_code=503, detail="UNSPLASH_ACCESS_KEY not configured")
+    response = requests.get(
+        "https://api.unsplash.com/search/photos",
+        params={"query": query, "client_id": key},
+        timeout=10,
+    )
     if response.status_code == 200:
         return response.json()
     else:

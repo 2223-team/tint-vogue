@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Navbar from "../../components/Navbar";
+import { API_URL } from "../../lib/api";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -137,8 +138,7 @@ export default function CapturePage() {
       const formData = new FormData();
       formData.append("image", capturedBlob, "capture.jpg");
 
-      const res = await fetch("https://tint-vogue-production-ac12.up.railway.app/predict", {
-      // const res = await fetch("http://localhost:8000/predict", {
+      const res = await fetch(`${API_URL}/predict`, {
         method: "POST",
         body: formData,
       });
